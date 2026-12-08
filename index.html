@@ -561,4 +561,30 @@ document.getElementById('annee').textContent = new Date().getFullYear();
 afficherFiltres(); afficher(); renderClassement();
 </script>
 </body>
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCKZhp2pHZHHJXAolmtEYaiD4OE8wnFWvc",
+  authDomain: "jeuxvictor-99c13.firebaseapp.com",
+  databaseURL: "https://jeuxvictor-99c13-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "jeuxvictor-99c13",
+  appId: "1:887976280457:web:7191bae2302906f96a2158"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+signInAnonymously(auth).catch(e => console.error("Connexion refusée :", e));
+
+onAuthStateChanged(auth, user => {
+  if (!user) return;
+  const maFiche = ref(db, "joueurs/" + user.uid);
+  set(maFiche, { derniereConnexion: Date.now() });
+  onValue(maFiche, snap => console.log("Ma fiche :", snap.val()));
+});
+</script>
 </html>
